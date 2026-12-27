@@ -1,28 +1,59 @@
-# Custom iptv-org playlist
+# kulvol/my-iptv — генератор IPTV-плейлиста
 
-Builds one M3U playlist from iptv-org, including only feeds whose feed-level language metadata contains Ukrainian (`ukr`), Russian (`rus`) or Polish (`pol`).
+Цей репозиторій формує `iptv.m3u` на основі відкритої бази [iptv-org](https://github.com/iptv-org).
 
-Channels are grouped as `Category | Language`. Channel country is not used as a filter. Feeds with no matching language metadata are excluded rather than guessed.
+## Структура груп
 
-## Setup
+1. General — звичайні телеканали
+2. News — новинні
+3. Sports — спортивні
+4. Movies — кіно
+5. Series — серіали
+6. Documentary — документальні
+7. Science — наукові
+8. Nature — природа та тварини
+9. History — історичні
+10. Kids — дитячі
+11. Music — музичні
+12. Entertainment — розважальні
+13. Premium — преміальні мережі з легальними відкритими потоками
+14. Other — решта каналів
 
-1. Create a new **public** GitHub repository, for example `my-iptv`.
-2. Upload `generate.py`, `iptv.m3u`, and `.github/workflows/update.yml` (the workflow file must remain at that exact path).
-3. Open **Actions** in the repository and enable workflows if GitHub asks.
-4. Run **Update IPTV playlist** once using **Run workflow**. The workflow will generate `iptv.m3u` and commit it.
-5. Your playlist URL will be:
+## Правила
 
-   `https://raw.githubusercontent.com/USERNAME/REPOSITORY/main/iptv.m3u`
+- Мови: українська (`ukr`), російська (`rus`), польська (`pol`).
+- Країна походження каналу не є фільтром.
+- Використовуються всі тематичні категорії iptv-org.
+- Звичайні канали включаються; Premium має окрему групу.
+- Альтернативні потоки з різними URL зберігаються.
+- Видаляються лише точні повтори одного URL у тій самій групі та мові.
+- Потоки не перевіряються запитами до URL — недоступні або неперевірені адреси автоматично не відкидаються.
+- Мова визначається за метаданими feed; якщо вони відсутні, використовується `languages` каналу. Якщо мову встановити неможливо, канал не додається, щоб не порушувати мовний фільтр.
 
-   Replace `USERNAME` and `REPOSITORY` with your GitHub username and repository name.
-6. Add that URL to an Lampa IPTV plugin that accepts external M3U URLs.
+## Важливо про Premium
 
-The workflow refreshes the playlist daily at 03:17 UTC and can also be run manually from Actions.
+Класифікація Premium навмисно консервативна: потрібна відповідність назви відомій FAST-мережі та домену її офіційного сервісу. Це технічна евристика, а не юридичний висновок щодо прав на кожен потік. Перелік мереж і доменів можна доповнювати в `generate.py` лише після перевірки офіційного походження потоків.
 
-## Important limitations
+## Встановлення
 
-- iptv-org feed language metadata describes the feed; it does not independently verify the audio actually playing.
-- The script includes streams only when their `feed` ID matches a feed record with one of the three requested languages. Streams without a matching feed/language record are excluded.
-- A channel can appear in multiple category/language groups if the database lists multiple categories or supported feed languages.
-- Some stream URLs may be offline, geo-blocked, or require headers. The generator preserves referrer and user-agent hints when present, but cannot guarantee playback.
-- This is a playlist of publicly listed streams from iptv-org, not a source of paid premium subscriptions.
+Завантажте всі файли архіву в корінь репозиторію `kulvol/my-iptv`, зберігши каталог `.github/workflows/`.
+
+Потім у GitHub:
+1. Відкрийте **Actions**.
+2. Увімкніть workflow, якщо GitHub попросить.
+3. Запустіть **Update IPTV playlist** через **Run workflow**.
+4. Після успішного запуску плейлист буде доступний за адресою:
+
+`https://raw.githubusercontent.com/kulvol/my-iptv/main/iptv.m3u`
+
+Workflow також оновлює плейлист щодня о 03:17 UTC.
+
+## Локальний запуск
+
+Потрібен Python 3.10+:
+
+```bash
+python generate.py
+```
+
+Генератор використовує лише стандартну бібліотеку Python.
